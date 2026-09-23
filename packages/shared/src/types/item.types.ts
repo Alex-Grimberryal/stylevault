@@ -1,0 +1,1 @@
+export interface Item { id: string; user_id: string; name: string; image_url: string; category: string; attributes: Record<string, any>; is_favorite: boolean; wear_count: number; created_at: string; }

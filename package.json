@@ -1,0 +1,14 @@
+{
+  "name": "stylevault-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run start --workspace=web",
+    "dev:mobile": "npm run start --workspace=mobile",
+    "build:shared": "npm run build --workspace=@stylevault/shared"
+  }
+}

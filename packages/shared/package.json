@@ -1,0 +1,16 @@
+{
+  "name": "@stylevault/shared",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.109.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
