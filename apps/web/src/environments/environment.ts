@@ -1,5 +1,5 @@
 export const environment =
 {
-  supabaseUrl: 'VITE_SUPABASE_URL_PLACEHOLDER',
-  supabaseKey: 'VITE_SUPABASE_KEY_PLACEHOLDER'
+  supabaseUrl: 'https://pxyclcxzodcgqnbjqlag.supabase.co',
+  supabaseKey: 'sb_publishable_kDjctpDsDQE4tUXXTxenHw_1MGOswnC'
 };

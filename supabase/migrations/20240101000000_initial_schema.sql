@@ -1,5 +1,5 @@
 -- Extensiones necesarias
-CREATE EXTENSION IF NOT EXISTS "pgvector" WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS "vector" WITH SCHEMA public;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
 
 -- ===== PERFIL DE USUARIO =====
@@ -39,7 +39,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$$ language 'plpgsql';
+$$ language 'plpgsql' SECURITY DEFINER SET search_path = public;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
