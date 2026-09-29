@@ -1,0 +1,14 @@
+<div class="picker">
+      <button mat-stroked-button type="button" (click)="fileInput.click()">
+        <mat-icon>add_photo_alternate</mat-icon>
+        {{ previewUrl() ? 'Cambiar imagen' : 'Seleccionar imagen' }}
+      </button>
+      <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)">
+
+      <div class="preview" *ngIf="previewUrl()">
+        <img [src]="previewUrl()!" alt="Vista previa">
+        <button mat-icon-button type="button" (click)="clear()" aria-label="Quitar imagen">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+</div>

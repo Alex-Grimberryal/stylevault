@@ -1,0 +1,244 @@
+    <main class="dashboard-shell" [class.item-flow-active]="showItemForm() || isLeavingDashboard()">
+      <header class="topbar">
+        <a class="brand" routerLink="/dashboard" aria-label="StyleVault inicio">
+          <span class="brand-mark">S</span>
+          <span>StyleVault</span>
+        </a>
+        <button mat-stroked-button type="button" (click)="signOut()">
+          <mat-icon>logout</mat-icon>
+          Cerrar sesión
+        </button>
+      </header>
+
+      <section class="welcome-section dashboard-content" *ngIf="!showItemForm()">
+        <div>
+          <p class="eyebrow">TU CLOSET DIGITAL</p>
+          <h1>Viste mejor, empieza con lo que ya tienes.</h1>
+          <p class="welcome-copy">
+            Organiza tus prendas, crea combinaciones y convierte cada mañana en una decisión sencilla.
+          </p>
+        </div>
+        <div class="date-card">
+          <mat-icon>calendar_today</mat-icon>
+          <span>{{ today }}</span>
+        </div>
+      </section>
+
+      <section class="stats-grid dashboard-content" aria-label="Resumen del closet" *ngIf="!showItemForm()">
+        <article class="stat-card featured-stat">
+          <div class="stat-icon"><mat-icon>checkroom</mat-icon></div>
+          <p>Prendas en tu closet</p>
+          <strong>{{ itemCount() }}</strong>
+          <span>{{ itemCount() ? 'Tu colección empieza a crecer' : 'Añade tu primera prenda' }}</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon soft"><mat-icon>style</mat-icon></div>
+          <p>Outfits guardados</p>
+          <strong>0</strong>
+          <span>Tu estilo, listo para repetir</span>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon warm"><mat-icon>favorite_border</mat-icon></div>
+          <p>Favoritos</p>
+          <strong>0</strong>
+          <span>Marca lo que más usas</span>
+        </article>
+      </section>
+
+      <section class="content-grid dashboard-content" *ngIf="!showItemForm()">
+        <article class="closet-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PASO {{ onboardingStep() }} DE 4</p>
+              <h2>{{ onboardingTitle() }}</h2>
+            </div>
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+
+          <div class="empty-closet" *ngIf="onboardingStep() === 1">
+            <div class="hanger-icon"><mat-icon>checkroom</mat-icon></div>
+            <h3>Tu espacio empieza aquí</h3>
+            <p>Sube una prenda, define su categoría y deja que tu colección tome forma.</p>
+            <button mat-flat-button type="button" (click)="openItemForm()">
+              <mat-icon>add</mat-icon>
+              Añadir primera prenda
+            </button>
+          </div>
+
+          <div class="onboarding-step" *ngIf="onboardingStep() === 2">
+            <div class="step-icon"><mat-icon>auto_awesome</mat-icon></div>
+            <h3>Encontramos una dirección para tu estilo</h3>
+            <p>
+              Analizamos las categorías y características de tus prendas para proponerte una dirección estética.
+              Tú decides si representa lo que buscas.
+            </p>
+            <div class="style-chips">
+              <span *ngFor="let style of detectedStyle()">{{ style }}</span>
+            </div>
+            <button mat-flat-button type="button" [disabled]="savingOnboarding()" (click)="confirmStyle()">
+              <mat-icon>{{ savingOnboarding() ? 'hourglass_top' : 'check' }}</mat-icon>
+              {{ savingOnboarding() ? 'Guardando...' : 'Registrar mi estilo' }}
+            </button>
+            <p class="form-error" *ngIf="onboardingError()">{{ onboardingError() }}</p>
+          </div>
+
+          <div class="onboarding-step psychometric-step" *ngIf="onboardingStep() === 3">
+            <div class="step-icon"><mat-icon>psychology</mat-icon></div>
+            <h3>Conozcamos cómo quieres interactuar</h3>
+            <p>Responde estas preguntas rápidas para adaptar el tono y las sugerencias de StyleVault.</p>
+            <div class="psychometric-question" *ngFor="let question of psychometricQuestions">
+              <strong>{{ question.text }}</strong>
+              <div class="answer-options">
+                <button
+                  *ngFor="let option of question.options"
+                  type="button"
+                  [class.selected]="psychometricAnswers()[question.id] === option.value"
+                  (click)="answerPsychometric(question.id, option.value)">
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+            <button mat-flat-button type="button" [disabled]="!canCompletePsychometric() || savingOnboarding()" (click)="completePsychometric()">
+              <mat-icon>{{ savingOnboarding() ? 'hourglass_top' : 'check' }}</mat-icon>
+              {{ savingOnboarding() ? 'Guardando...' : 'Guardar mi perfil' }}
+            </button>
+            <p class="personality-result" *ngIf="personalityProfile()">
+              Tu perfil actual: <strong>{{ personalityProfile() }}</strong>
+            </p>
+            <p class="form-error" *ngIf="onboardingError()">{{ onboardingError() }}</p>
+          </div>
+
+          <div class="onboarding-step profile-step" *ngIf="onboardingStep() === 4">
+            <div class="step-icon"><mat-icon>person</mat-icon></div>
+            <h3>Hazlo tuyo</h3>
+            <p>Personaliza tu perfil para que StyleVault se sienta más cercano.</p>
+            <div class="profile-fields">
+              <mat-form-field appearance="outline">
+                <mat-label>Nombre o apodo</mat-label>
+                <input matInput [(ngModel)]="profileName" name="profileName" placeholder="Ej. Alex">
+              </mat-form-field>
+              <div class="image-picker" tabindex="0" (dragover)="preventImageDrop($event)" (drop)="dropProfileImage($event)" (paste)="pasteProfileImage($event)">
+                <label for="profile-image">Avatar o foto de perfil</label>
+                <input id="profile-image" type="file" accept="image/*" (change)="selectProfileImage($event)">
+                <span *ngIf="!profileAvatarPreviewUrl">Selecciona, arrastra o pega una imagen.</span>
+                <img *ngIf="profileAvatarPreviewUrl" [src]="profileAvatarPreviewUrl" alt="Vista previa del avatar">
+              </div>
+              <mat-form-field appearance="outline">
+                <mat-label>Pronombres</mat-label>
+                <mat-select [(ngModel)]="profilePronouns" name="profilePronouns">
+                  <mat-option value="el">Él</mat-option>
+                  <mat-option value="ella">Ella</mat-option>
+                  <mat-option value="elle">Elle</mat-option>
+                  <mat-option value="ellx">Ellx</mat-option>
+                  <mat-option value="otro">Otro</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Correo alternativo</mat-label>
+                <input matInput type="email" [(ngModel)]="profileRecoveryEmail" name="profileRecoveryEmail" placeholder="tu-correo@ejemplo.com">
+                <mat-hint>Contacto adicional para recuperación.</mat-hint>
+              </mat-form-field>
+            </div>
+            <button mat-flat-button type="button" [disabled]="savingProfile()" (click)="saveProfile()">
+              <mat-icon>{{ savingProfile() ? 'hourglass_top' : 'check' }}</mat-icon>
+              {{ savingProfile() ? 'Guardando...' : 'Guardar mi perfil' }}
+            </button>
+            <p class="form-error" *ngIf="profileError()">{{ profileError() }}</p>
+          </div>
+        </article>
+
+        <aside class="suggestion-card">
+          <div class="suggestion-orbit"><mat-icon>auto_awesome</mat-icon></div>
+          <p class="eyebrow">IDEA DEL DÍA</p>
+          <h2 *ngIf="dailyItems().length; else dailyEmptyTitle">Tu combinación para hoy.</h2>
+          <ng-template #dailyEmptyTitle><h2>Completa tu primera combinación.</h2></ng-template>
+          <p *ngIf="dailyItems().length; else dailyEmptyText">
+            Una prenda de cada categoría para empezar a construir tu outfit.
+          </p>
+          <ng-template #dailyEmptyText>
+            <p>Registra prendas de distintas categorías para generar una combinación.</p>
+          </ng-template>
+
+          <div class="carousel-controls" *ngIf="dailyItems().length > 1">
+            <button mat-icon-button type="button" aria-label="Prendas anteriores" (click)="scrollDailyItems(-1)">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+            <button mat-icon-button type="button" aria-label="Prendas siguientes" (click)="scrollDailyItems(1)">
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+
+          <div class="daily-carousel" #dailyCarousel *ngIf="dailyItems().length">
+            <article class="daily-item" *ngFor="let item of dailyItems()">
+              <img [src]="item.image_url" [alt]="item.name">
+              <div class="daily-item-info">
+                <span>{{ categoryLabel(item.category) }}</span>
+                <strong>{{ item.name }}</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="style-profile-summary">
+            <p class="eyebrow">TU ESTILO</p>
+            <h3>{{ stylePreferences().length ? stylePreferences().join(' · ') : 'Aún no definido' }}</h3>
+            <p>{{ stylePreferences().length ? 'Usaremos estas preferencias para recomendarte outfits.' : 'Completa tu perfil para personalizar tus recomendaciones.' }}</p>
+          </div>
+          <button mat-button type="button" (click)="loadStyleProfile()">
+            Actualizar estilo <mat-icon>refresh</mat-icon>
+          </button>
+        </aside>
+      </section>
+
+      <section class="item-form-stage" *ngIf="showItemForm()" aria-labelledby="item-form-title">
+        <div class="item-form-shell">
+          <div class="form-heading form-step">
+            <button mat-icon-button type="button" aria-label="Volver al dashboard" (click)="closeItemForm()">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div>
+              <p class="eyebrow">NUEVA PRENDA</p>
+              <h2 id="item-form-title">Dale un lugar en tu closet.</h2>
+            </div>
+          </div>
+
+          <form class="item-form" (ngSubmit)="saveItem()">
+            <mat-form-field appearance="outline" class="form-step step-one">
+              <mat-label>Nombre de la prenda</mat-label>
+              <input matInput [(ngModel)]="itemName" name="itemName" placeholder="Ej. Camisa de lino blanca" required>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-step step-two">
+              <mat-label>Categoría</mat-label>
+              <mat-select [(ngModel)]="itemCategory" name="itemCategory" required>
+                <mat-option value="tops">Parte de arriba</mat-option>
+                <mat-option value="bottoms">Parte de abajo</mat-option>
+                <mat-option value="shoes">Calzado</mat-option>
+                <mat-option value="outerwear">Capa exterior</mat-option>
+                <mat-option value="accessories">Accesorios</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="image-picker form-step step-three" tabindex="0" (dragover)="preventImageDrop($event)" (drop)="dropItemImage($event)" (paste)="pasteItemImage($event)">
+              <label for="item-image">Imagen de la prenda</label>
+              <input id="item-image" type="file" accept="image/*" (change)="selectItemImage($event)">
+              <span *ngIf="!selectedItemImage">Selecciona una foto desde tu dispositivo.</span>
+              <img *ngIf="itemImagePreviewUrl" [src]="itemImagePreviewUrl" alt="Vista previa de la prenda">
+            </div>
+
+            <mat-form-field appearance="outline" class="form-step step-four">
+              <mat-label>Color principal</mat-label>
+              <input matInput [(ngModel)]="itemColor" name="itemColor" placeholder="Ej. blanco">
+            </mat-form-field>
+
+            <p class="form-error form-step" *ngIf="formError()">{{ formError() }}</p>
+            <div class="form-actions form-step step-five">
+              <button mat-button type="button" (click)="closeItemForm()">Cancelar</button>
+              <button mat-flat-button color="primary" type="submit" [disabled]="savingItem()">
+                <mat-icon>{{ savingItem() ? 'hourglass_top' : 'check' }}</mat-icon>
+                {{ savingItem() ? 'Guardando...' : 'Guardar prenda' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
